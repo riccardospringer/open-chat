@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Chat öffnen</title>
+<style>
+  :root{color-scheme:light dark}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+  main{max-width:420px;text-align:center;display:grid;gap:14px}
+  h1{font-size:20px;margin:0}
+  p{margin:0;opacity:.75;line-height:1.5}
+  a.btn{display:inline-block;padding:10px 18px;border-radius:8px;background:#0d6b5a;color:#fff;text-decoration:none;font-weight:600}
+  code{font-size:12px;word-break:break-all;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h">Chat wird geöffnet …</h1>
+  <p id="p">Falls der Browser fragt, ob er die App öffnen darf: erlauben.</p>
+  <p><a class="btn" id="go" hidden>Chat öffnen</a></p>
+  <p><code id="c"></code></p>
+  <p id="done" hidden>Du kannst diesen Tab danach schließen.</p>
+</main>
+<script>
+(function () {
+  // Nur zwei Linkformen sind erlaubt. Alles andere wird nicht weitergeleitet.
+  var ALLOWED = [
+    /^codex:\/\/threads\/[0-9a-f-]{8,64}$/i,
+    /^claude:\/\/claude\.ai\/epitaxy\/local_[0-9a-f-]{8,64}$/i
+  ];
+  var raw = location.hash.slice(1), target = "";
+  try { target = decodeURIComponent(raw); } catch (e) { target = raw; }
+  var ok = ALLOWED.some(function (re) { return re.test(target); });
+  var h = document.getElementById("h"), p = document.getElementById("p");
+  if (!ok) {
+    h.textContent = "Kein gültiger Chat-Link";
+    p.textContent = "Diese Seite leitet nur Links zu Codex- und Claude-Chats weiter.";
+    return;
+  }
+  var go = document.getElementById("go");
+  go.href = target; go.hidden = false;
+  document.getElementById("c").textContent = target;
+  document.getElementById("done").hidden = false;
+  location.href = target;
+})();
+</script>
+</body>
+</html>
